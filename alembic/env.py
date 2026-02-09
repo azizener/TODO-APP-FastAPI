@@ -4,9 +4,8 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from db import Base
 
-from models import *
+from schema.models import *
 target_metadata = Base.metadata
 
 config = context.config

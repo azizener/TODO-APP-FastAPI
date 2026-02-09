@@ -5,11 +5,14 @@ from passlib.context import CryptContext
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
+import logging
 
-import models
+from schema import models
 import os
 from fastapi import HTTPException, Depends, status
 from fastapi.security import OAuth2PasswordBearer
+
+logger = logging.getLogger('uvicorn.error')
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -25,16 +28,11 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 def create_access_token(data: dict, expires_minutes: int = ACCESS_TOKEN_EXPIRE_MINUTES) -> str:
     to_encode = data.copy()
+    logger.info("creating access token")
     expire = datetime.now(timezone.utc) + timedelta(minutes=int(expires_minutes))
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
-def authenticate_user(username: str, password: str, db: Session):
-    user = get_user(username, db)
-    print("type of password", type(password))
-    if not user or not verify_password(password, user.hashed_password):
-        return None
-    return user
 
 def get_user(username: str ,db: Session):
     user = db.query(models.User).filter_by(username=username).first()
@@ -42,9 +40,9 @@ def get_user(username: str ,db: Session):
         return None
     return user
 
-# todo authinticate the logging in via verfying the jwt
 async def get_current_user(token: str = Depends(oauth2_scheme)):
-    print("reacheddd get_current_user")
+    logger.info("Processing get_current_user")
+
     cred_exc = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -53,11 +51,13 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username: Optional[str] = payload.get("username")
+        logger.info("finished decoding with signture key")
+
         if username is None:
             raise cred_exc
     except:
         raise cred_exc
-    print("reachd the part of get_user")
     if not username:
         raise cred_exc
+    logger.info("user is authenticated")
     return username

@@ -1,7 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, func, Boolean
-from db import Base
+from config.db import Base
 
-# todo depenedy join via username with users table
 class Task(Base):
     __tablename__ = "tasks"
 
