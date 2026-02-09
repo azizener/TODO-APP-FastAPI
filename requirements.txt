@@ -1,0 +1,14 @@
+uvicorn
+sqlalchemy
+sqlmodel
+typing
+fastapi
+passlib
+pydantic
+python-multipart
+bcrypt==4.0.1
+psycopg2-binary
+python-dotenv
+alembic
+pyjwt==2.7.0
+apscheduler
